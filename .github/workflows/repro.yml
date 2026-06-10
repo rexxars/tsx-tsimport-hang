@@ -1,0 +1,24 @@
+name: Reproduce
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+        tsx: ["4.21.0", "4.22.3"]
+    name: Node ${{ matrix.node }} / tsx ${{ matrix.tsx }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install tsx@${{ matrix.tsx }}
+      # Hanging runs are killed after 60s (exit code 124) instead of
+      # running until the GitHub Actions job timeout
+      - run: timeout 60 node repro.mjs
